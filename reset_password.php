@@ -56,52 +56,59 @@ if ($tokenValid && isset($_POST['reset_password'])) {
         }
     }
 }
+$pxPageTitle = 'Reset Password';
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Reset Password</title>
-    <link rel="stylesheet" href="./CSS/signin.css">
-    <link rel="icon" type="image/png" sizes="32x32" href="./Images/Pharmacy X Icon.png">
+    <?php include __DIR__ . '/includes/ui_head.php'; ?>
 </head>
 <body>
-    <div class="container-top">
-        <div class="main-container">
-            <div class="container">
-                <div class="login-container">
-                    <div class="login-image-container">
-                        <img src="./Images/Login-image.jpg" alt="PharmacyX" class="login-image">
-                    </div>
-                    <div class="login-form">
-                        <form action="reset_password.php" method="post">
-                            <?php echo csrf_field(); ?>
-                            <input type="hidden" name="token" value="<?php echo e($token); ?>">
-                            <h3 class="login-heading">Reset Password</h3>
-                            <?php if ($error !== ''): ?>
-                                <p class="error"><?php echo e($error); ?></p>
-                            <?php endif; ?>
-                            <?php if ($tokenValid): ?>
-                                <div class="login-inputs-box">
-                                    <input type="password" class="username-box" name="new_password" placeholder="New password (min 8 chars)" minlength="8" required>
-                                    <input type="password" class="username-box" name="confirm_password" placeholder="Confirm new password" minlength="8" required>
-                                </div>
-                                <div class="login-button-container">
-                                    <button type="submit" name="reset_password" class="login-button">Update Password</button>
-                                </div>
-                            <?php endif; ?>
-                            <div class="signup-container">
-                                <div class="signup-button-container">
-                                    <a href="./signin.php" class="signup-button">Back to Sign In</a>
-                                </div>
-                            </div>
-                        </form>
-                    </div>
-                </div>
+    <div class="px-auth-shell">
+        <aside class="px-auth-visual">
+            <img src="./Images/Login-image.jpg" alt="" class="px-auth-visual-bg">
+            <a href="index.php" class="px-brand">
+                <img src="./Images/Pharmacy X.png" alt="PharmacyX" style="height:30px; filter:brightness(0) invert(1);">
+            </a>
+            <div style="max-width:400px;">
+                <span class="px-eyebrow px-eyebrow--light">Security</span>
+                <h2 class="px-h2 px-mt-1" style="color:#f7f4ee;">Choose a <em>strong</em> new password.</h2>
             </div>
-        </div>
+            <p style="font-size:12px; color:rgba(247,244,238,0.52);">&copy; <?php echo date('Y'); ?> PharmacyX</p>
+        </aside>
+
+        <main class="px-auth-panel">
+            <div class="px-auth-box px-enter">
+                <span class="px-eyebrow">New Password</span>
+                <h1>Reset password</h1>
+                <p class="px-auth-sub">Enter a new password of at least 8 characters.</p>
+
+                <?php if ($error !== ''): ?>
+                    <div class="px-alert px-alert--error"><?php echo e($error); ?></div>
+                <?php endif; ?>
+
+                <?php if ($tokenValid): ?>
+                    <form action="reset_password.php" method="post">
+                        <?php echo csrf_field(); ?>
+                        <input type="hidden" name="token" value="<?php echo e($token); ?>">
+                        <div class="px-field">
+                            <label for="new_password">New Password</label>
+                            <input type="password" id="new_password" class="px-input" name="new_password" minlength="8" required>
+                        </div>
+                        <div class="px-field">
+                            <label for="confirm_password">Confirm Password</label>
+                            <input type="password" id="confirm_password" class="px-input" name="confirm_password" minlength="8" required>
+                        </div>
+                        <button type="submit" name="reset_password" class="px-btn px-btn-primary px-btn-block">Update Password</button>
+                    </form>
+                <?php endif; ?>
+
+                <p class="px-mt-3 px-text-sm px-text-muted" style="text-align:center;">
+                    <a href="./signin.php" class="px-auth-link">Back to Sign In</a>
+                </p>
+            </div>
+        </main>
     </div>
+    <script src="./JS/motion.js" defer></script>
 </body>
 </html>
-

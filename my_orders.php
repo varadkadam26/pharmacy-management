@@ -17,59 +17,74 @@ $stmt->bind_param('s', $username);
 $stmt->execute();
 $orders = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 $stmt->close();
+$pxPageTitle = 'My Orders';
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Orders</title>
-    <link rel="stylesheet" href="./CSS/index.css">
-    <link rel="stylesheet" href="./CSS/my_orders.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
-    <link rel="icon" type="image/png" sizes="32x32" href="./Images/Pharmacy X Icon.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="./Images/Pharmacy X Icon.png">
+    <?php include __DIR__ . '/includes/ui_head.php'; ?>
 </head>
 <body>
     <?php include __DIR__ . '/header.php'; ?>
 
-    <div class="container1">
-        <h2>My Orders</h2>
-        <?php if ($flash): ?>
-            <p style="text-align:center; margin-bottom:12px; color: <?php echo $flash['type'] === 'success' ? '#0b7a3b' : '#b42318'; ?>;">
-                <?php echo e($flash['message']); ?>
-            </p>
-        <?php endif; ?>
+    <main>
+        <section class="px-page-hero">
+            <div class="px-container px-enter px-flex-between">
+                <div>
+                    <span class="px-eyebrow">Account</span>
+                    <h1>My orders</h1>
+                    <p>Track status updates and review past PharmacyX orders.</p>
+                </div>
+                <a href="products.php" class="px-btn px-btn-primary px-btn-sm">New Order</a>
+            </div>
+        </section>
 
-        <div class="table_container">
-            <table>
-                <tr>
-                    <th>Order ID</th>
-                    <th>Order Date</th>
-                    <th>Product</th>
-                    <th>Order Status</th>
-                    <th>Order Total</th>
-                </tr>
-                <?php if (!empty($orders)): ?>
-                    <?php foreach ($orders as $row): ?>
-                        <tr>
-                            <td><?php echo (int)$row['order_id']; ?></td>
-                            <td><?php echo e($row['order_date']); ?></td>
-                            <td><?php echo e($row['product_name']); ?></td>
-                            <td><span class="status"><?php echo e($row['order_status']); ?></span></td>
-                            <td>Rs. <?php echo e(number_format((float)$row['Order_total'], 2)); ?></td>
-                        </tr>
-                    <?php endforeach; ?>
-                <?php else: ?>
-                    <tr>
-                        <td colspan="5">No Orders Found</td>
-                    </tr>
+        <section class="px-section px-section--tight">
+            <div class="px-container">
+                <?php if ($flash): ?>
+                    <div class="px-alert <?php echo $flash['type'] === 'success' ? 'px-alert--success' : 'px-alert--error'; ?>">
+                        <?php echo e($flash['message']); ?>
+                    </div>
                 <?php endif; ?>
-            </table>
-        </div>
-    </div>
+
+                <div class="px-table-wrap px-reveal">
+                    <table class="px-table">
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Date</th>
+                                <th>Product</th>
+                                <th>Status</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php if (!empty($orders)): ?>
+                                <?php foreach ($orders as $row):
+                                    $st = strtolower((string)$row['order_status']);
+                                    $badgeClass = $st === 'pending' ? 'px-badge--pending' : 'px-badge--shipped';
+                                ?>
+                                    <tr>
+                                        <td><strong>#<?php echo (int)$row['order_id']; ?></strong></td>
+                                        <td><?php echo e($row['order_date']); ?></td>
+                                        <td><?php echo e($row['product_name']); ?></td>
+                                        <td><span class="px-badge <?php echo $badgeClass; ?>"><?php echo e($row['order_status']); ?></span></td>
+                                        <td><strong>Rs. <?php echo e(number_format((float)$row['Order_total'], 2)); ?></strong></td>
+                                    </tr>
+                                <?php endforeach; ?>
+                            <?php else: ?>
+                                <tr>
+                                    <td colspan="5" style="text-align:center; padding:40px; color:var(--px-muted);">
+                                        No orders yet. <a href="products.php" class="px-auth-link">Browse the Apothecary</a> to place your first order.
+                                    </td>
+                                </tr>
+                            <?php endif; ?>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
 
     <?php include __DIR__ . '/footer.php'; ?>
 </body>

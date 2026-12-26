@@ -1,76 +1,55 @@
 <?php
 require_once __DIR__ . '/db_Config/bootstrap.php';
+$pxPageTitle = 'Frequently Asked Questions';
+$faqs = [
+    ['What services does PharmacyX provide?', 'We offer over-the-counter medicines, wellness essentials, private prescription review, and home delivery coordination.'],
+    ['How do I place an order?', 'Create an account or sign in, browse the Apothecary catalog, select your product and quantity, then upload your bank transfer slip to complete the order.'],
+    ['How long does it take to process a prescription?', 'Most prescriptions and orders are reviewed and processed within 1–2 business days.'],
+    ['Can I pay directly by card online?', 'Currently orders are settled via bank deposit or transfer, with your payment slip uploaded privately at checkout for verification.'],
+    ['Is my personal and prescription information secure?', 'Yes. Prescriptions and payment receipts are stored in protected private directories and served only to authorized account holders and pharmacy staff.'],
+    ['Can I view my order history?', 'Yes. Sign in and open My Orders from your account menu to view status updates and order totals.'],
+    ['Can I edit or cancel an order?', 'Orders can be edited or removed before verification through the payment page or by contacting our support team.'],
+    ['Can I return medication?', 'Due to health and safety regulations, prescription medications cannot be returned. Damaged or incorrect items may be reviewed by our team within 7 days.'],
+];
 ?>
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FAQ</title>
-    <link rel="stylesheet" href="./CSS/index.css">
-    <link rel="stylesheet" href="./CSS/faq.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
-    <link rel="icon" type="image/png" sizes="32x32" href="./Images/Pharmacy X Icon.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="./Images/Pharmacy X Icon.png">
+    <?php include __DIR__ . '/includes/ui_head.php'; ?>
 </head>
 <body>
-    <?php include ("./header.php"); ?>
-    
-    <div class="topic">
-    <img src="./Images/FAQ-1.jpg" alt="FAQ Image" class="FAQImage" >
-	<div class ="topic1">
-	<h1>Got A Question?</h1> 
-	<h3>Find our FAQ here.If your question hasn't been answerd here please <a href="contact.php">contact us </a> </h3>
-    </div>	</div>
+    <?php include __DIR__ . '/header.php'; ?>
 
+    <main>
+        <section class="px-page-hero">
+            <div class="px-container px-enter">
+                <span class="px-eyebrow">Support</span>
+                <h1>Frequently asked questions</h1>
+                <p>Clear answers on ordering, private prescription uploads, and deliveries. Still have a question? <a href="contact.php" class="px-auth-link">Contact our team</a>.</p>
+            </div>
+        </section>
 
+        <section class="px-section">
+            <div class="px-container" style="max-width:860px;">
+                <div class="px-faq-list px-reveal">
+                    <?php foreach ($faqs as $f): ?>
+                        <div class="px-faq-item">
+                            <button type="button" class="px-faq-trigger" aria-expanded="false">
+                                <span><?php echo htmlspecialchars($f[0], ENT_QUOTES, 'UTF-8'); ?></span>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                            </button>
+                            <div class="px-faq-panel">
+                                <div class="px-faq-panel-inner">
+                                    <?php echo htmlspecialchars($f[1], ENT_QUOTES, 'UTF-8'); ?>
+                                </div>
+                            </div>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+        </section>
+    </main>
 
-    <div class="FAQ">
-        <h2>Frequently Asked Questions</h2>
-
-        
-            <div class="faq-question">1.What services does this wesite provide? </div>
-            <div class="faq-answer">Our website offers prescription refills, over-the-counter medicines, health consultations, and home delivery services.</div>
-        
-            <div class="faq-question">2.How do I order a product?</div>
-            <div class="faq-answer">First you should logging to the our website and create your own accout.Then you can vist our order page in our PhamacyX website.The you can make your own orders</div>
-        
-            <div class="faq-question">3.How long does it take to process a prescription?</div>
-            <div class="faq-answer">Most prescriptions are processed within 1-2 business days. For same-day pickup, please place your request by [cut-off time].</div>
-        
-            <div class="faq-question">4.Can I pay for my prescription online?</div>
-            <div class="faq-answer">No.You can't pay online.You can do your payment to the bank and opload your bank recipte to the website.</div>
-        
-            <div class="faq-question">5.Are your products genuine and safe?</div>
-            <div class="faq-answer">All our products are sourced from licensed suppliers and meet strict quality and safety standards.</div>
-        
-            <div class="faq-question">6.Is my personal information secure on your website?</div>
-            <div class="faq-answer">Yes, we use encryption and other security measures to ensure your personal and payment information is protected.</div>
-        
-            <div class="faq-question">7.Do you offer medication counseling?</div>
-            <div class="faq-answer">Yes, our pharmacists can provide detailed information on how to take your medication, potential side effects, and drug interactions.</div>
-        
-            <div class="faq-question">8.Can I view my prescription history online?</div>
-            <div class="faq-answer">Yes, by logging into your account, you can view your prescription history, refill requests, and order status.</div>
-        
-            <div class="faq-question">9.Can I cancel my order?</div>
-            <div class="faq-answer">You can cancel an order before it has been processed by contacting our support team or through your account dashboard.</div>
-        
-            <div class="faq-question">10.Can I return a medication?</div>
-            <div class="faq-answer">Due to health and safety regulations, we cannot accept returns on prescription medications. However, OTC products may be eligible for return under certain conditions.</div>
-        
-    </div>
-
-    <script src="./JS/faq.js"></script>
-    
-
-
-
-    
-
-    <?php include ("./footer.php"); ?>
+    <?php include __DIR__ . '/footer.php'; ?>
 </body>
 </html>

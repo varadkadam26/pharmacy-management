@@ -3,7 +3,7 @@ require_once __DIR__ . '/db_Config/bootstrap.php';
 require_role('Manager', './index.php');
 require_once __DIR__ . '/db_Config/config.php';
 
-$AdminStatus = '----';
+$AdminStatus = '—';
 $inputValue = '';
 $notice = '';
 $noticeType = 'info';
@@ -54,7 +54,7 @@ if (isset($_POST['check']) && verify_csrf()) {
         $stmt->execute();
         $row = $stmt->get_result()->fetch_assoc();
         $stmt->close();
-        $AdminStatus = $row ? $row['acc_status'] : 'Invalid UN';
+        $AdminStatus = $row ? $row['acc_status'] : 'Not found';
     }
 }
 
@@ -100,127 +100,149 @@ if (isset($_POST['delete']) && verify_csrf()) {
     }
 }
 
-// Total Revenue
 $sumRow = $Connection->query('SELECT COALESCE(SUM(Order_total), 0) AS totalAmount FROM Orders')->fetch_assoc();
 $totalAmount = (float)($sumRow['totalAmount'] ?? 0);
-
-// Orders list
 $orders = $Connection->query('SELECT order_id, order_date, order_status, Order_total FROM Orders ORDER BY order_date DESC')->fetch_all(MYSQLI_ASSOC);
+$adminCountRow = $Connection->query("SELECT COUNT(*) AS c FROM User_info WHERE user_type = 'Admin'")->fetch_assoc();
+$adminCount = (int)($adminCountRow['c'] ?? 0);
+$pxPageTitle = 'Manager Console';
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Manager Dashboard</title>
-    <link rel="stylesheet" href="./CSS/index.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
-    <link rel="icon" type="image/png" sizes="32x32" href="./Images/Pharmacy X Icon.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="./Images/Pharmacy X Icon.png">
-    <link rel="stylesheet" href="./CSS/manager_DB.css">
+    <?php include __DIR__ . '/includes/ui_head.php'; ?>
 </head>
 <body>
-    <?php include __DIR__ . '/header.php'; ?>
-
-    <?php if ($notice !== ''): ?>
-        <p style="text-align:center; padding:8px; color: <?php echo $noticeType === 'error' ? '#b42318' : '#0b7a3b'; ?>;">
-            <?php echo e($notice); ?>
-        </p>
-    <?php endif; ?>
-
-    <div class="manager-dashboard-container">
-        <div class="orders-container">
-            <h1 class="manager-headings">Orders</h1>
-            <div class="order-table-container">
-                <table class="order-table">
-                    <tr>
-                        <th class="order-table-heading">Order ID</th>
-                        <th class="order-table-heading">Date</th>
-                        <th class="order-table-heading">Status</th>
-                        <th class="order-table-heading">Amount</th>
-                    </tr>
-                    <?php if (!empty($orders)): ?>
-                        <?php foreach ($orders as $row): ?>
-                            <tr>
-                                <td><?php echo (int)$row['order_id']; ?></td>
-                                <td><?php echo e($row['order_date']); ?></td>
-                                <td class="status-result"><?php echo e($row['order_status']); ?></td>
-                                <td>Rs. <?php echo e(number_format((float)$row['Order_total'], 2)); ?></td>
-                            </tr>
-                        <?php endforeach; ?>
-                    <?php else: ?>
-                        <tr>
-                            <td colspan="4">No Orders Found</td>
-                        </tr>
-                    <?php endif; ?>
-                </table>
+    <div class="px-drawer-backdrop" id="px-side-backdrop"></div>
+    <div class="px-dash">
+        <aside class="px-sidebar" id="px-sidebar">
+            <a href="index.php" class="px-sidebar-brand">
+                <img src="./Images/Pharmacy X.png" alt="PharmacyX">
+            </a>
+            <div class="px-sidebar-role">Manager Console</div>
+            <nav class="px-sidebar-nav">
+                <a href="manager_DB.php" class="is-active">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                    Revenue &amp; Orders
+                </a>
+                <a href="#admins-section">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                    Admin Team
+                </a>
+                <a href="index.php">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+                    Storefront
+                </a>
+                <a href="logout.php" onclick="return confirm('Sign out now?')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                    Sign Out
+                </a>
+            </nav>
+            <div class="px-sidebar-foot">
+                Signed in as <strong><?php echo e($_SESSION['username']); ?></strong>
             </div>
-        </div>
+        </aside>
 
-        <div class="total-amount-container">
-            <h2 class="total-amount-heading">Total Earned Amount:</h2>
-            <div class="total-amount-show-box">
-                <h3 class="total-amount">Rs. <?php echo e(number_format($totalAmount, 2)); ?></h3>
-            </div>
-        </div>
-
-        <div class="manage-admin-container">
-            <div class="add-admin-container">
-                <h1 class="manager-headings">Add Admin</h1>
-                <div class="admin-form-container">
-                    <form action="manager_DB.php" method="POST">
-                        <?php echo csrf_field(); ?>
-                        <div class="admin-form">
-                            <div class="form-rows">
-                                <input type="text" class="form-input-box" placeholder="First Name" name="firstname" required>
-                                <input type="text" class="form-input-box-right" placeholder="Last Name" name="lastname" required>
-                            </div>
-                            <div class="form-rows">
-                                <input type="text" class="form-input-box" placeholder="Username" name="username" required>
-                                <input type="email" class="form-input-box-right" placeholder="Email" name="email" required>
-                            </div>
-                            <div class="form-rows">
-                                <input type="password" class="form-input-box enter-password" placeholder="Enter Password (min 8 chars)" name="userpassword" minlength="8" required>
-                                <input type="password" class="form-input-box-right re-enter-password" placeholder="Re-Enter Password" minlength="8" onkeyup="checkPassword();" required>
-                            </div>
-                            <div class="display-error"></div>
-                            <div class="add-admin-button-container">
-                                <button type="submit" class="add-admin-button" name="addAdmin">Add Admin</button>
-                            </div>
-                        </div>
-                    </form>
+        <div class="px-dash-main">
+            <header class="px-dash-topbar">
+                <div style="display:flex; align-items:center; gap:12px;">
+                    <button type="button" class="px-sidebar-toggle" data-sidebar-toggle aria-label="Toggle sidebar">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="3" y1="7" x2="21" y2="7"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="17" x2="21" y2="17"/></svg>
+                    </button>
+                    <h1 class="px-dash-title">Manager Overview</h1>
                 </div>
-            </div>
+            </header>
 
-            <div class="control-admins">
-                <h1 class="check-admin-heading">Manage Admins</h1>
-                <div class="control-admin-form">
-                    <form action="manager_DB.php" method="POST">
-                        <?php echo csrf_field(); ?>
-                        <div class="check-admin">
-                            <input type="text" class="check-admin-input" placeholder="Username" name="adminInput" value="<?php echo e($inputValue); ?>">
-                            <button type="submit" class="check-admin-button" name="check">Check</button>
-                        </div>
+            <main class="px-dash-content">
+                <?php if ($notice !== ''): ?>
+                    <div class="px-alert <?php echo $noticeType === 'error' ? 'px-alert--error' : 'px-alert--success'; ?>"><?php echo e($notice); ?></div>
+                <?php endif; ?>
 
-                        <div class="admin-satus-container">
-                            <h3 class="status-heading">Status :</h3>
-                            <div class="admin-status"><?php echo e($AdminStatus); ?></div>
-                        </div>
+                <section class="px-kpi-grid px-enter" style="grid-template-columns: repeat(3, 1fr);">
+                    <div class="px-kpi-card">
+                        <div class="px-kpi-label">Total Revenue</div>
+                        <div class="px-kpi-value" data-countup="<?php echo $totalAmount; ?>" data-decimals="2" data-prefix="Rs. ">Rs. <?php echo e(number_format($totalAmount, 2)); ?></div>
+                    </div>
+                    <div class="px-kpi-card">
+                        <div class="px-kpi-label">Total Orders</div>
+                        <div class="px-kpi-value" data-countup="<?php echo count($orders); ?>"><?php echo count($orders); ?></div>
+                    </div>
+                    <div class="px-kpi-card">
+                        <div class="px-kpi-label">Admin Accounts</div>
+                        <div class="px-kpi-value" data-countup="<?php echo $adminCount; ?>"><?php echo $adminCount; ?></div>
+                    </div>
+                </section>
 
-                        <div class="admin-control-buttons">
-                            <button class="activate" name="activate" type="submit">Activate</button>
-                            <button class="deactivate" name="deactivate" type="submit">Deactivate</button>
-                            <button class="delete" name="delete" type="submit" onclick="return confirm('Delete this admin account?');">Delete</button>
-                        </div>
-                    </form>
-                </div>
-            </div>
+                <section class="px-reveal">
+                    <h2 class="px-h2 px-mb-2">All Orders</h2>
+                    <div class="px-table-wrap">
+                        <table class="px-table">
+                            <thead>
+                                <tr>
+                                    <th>Order ID</th>
+                                    <th>Date</th>
+                                    <th>Status</th>
+                                    <th>Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <?php if (!empty($orders)): ?>
+                                    <?php foreach ($orders as $row):
+                                        $isPending = $row['order_status'] === 'Pending';
+                                    ?>
+                                        <tr>
+                                            <td><strong>#<?php echo (int)$row['order_id']; ?></strong></td>
+                                            <td><?php echo e($row['order_date']); ?></td>
+                                            <td><span class="px-badge <?php echo $isPending ? 'px-badge--pending' : 'px-badge--shipped'; ?>"><?php echo e($row['order_status']); ?></span></td>
+                                            <td><strong>Rs. <?php echo e(number_format((float)$row['Order_total'], 2)); ?></strong></td>
+                                        </tr>
+                                    <?php endforeach; ?>
+                                <?php else: ?>
+                                    <tr><td colspan="4" style="text-align:center; padding:32px; color:var(--px-muted);">No orders found.</td></tr>
+                                <?php endif; ?>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section id="admins-section" class="px-dash-grid-2">
+                    <div class="px-card px-reveal">
+                        <h3 class="px-h3 px-mb-2">Add Admin Account</h3>
+                        <form action="manager_DB.php" method="POST">
+                            <?php echo csrf_field(); ?>
+                            <div class="px-form-grid">
+                                <div class="px-field"><label>First Name</label><input type="text" class="px-input" name="firstname" required></div>
+                                <div class="px-field"><label>Last Name</label><input type="text" class="px-input" name="lastname" required></div>
+                            </div>
+                            <div class="px-form-grid">
+                                <div class="px-field"><label>Username</label><input type="text" class="px-input" name="username" required></div>
+                                <div class="px-field"><label>Email</label><input type="email" class="px-input" name="email" required></div>
+                            </div>
+                            <div class="px-field"><label>Password (min 8 chars)</label><input type="password" class="px-input" name="userpassword" minlength="8" required></div>
+                            <button type="submit" class="px-btn px-btn-primary px-btn-sm" name="addAdmin">Create Admin</button>
+                        </form>
+                    </div>
+
+                    <div class="px-card px-reveal px-reveal-delay-1">
+                        <h3 class="px-h3 px-mb-2">Manage Admin Status</h3>
+                        <form action="manager_DB.php" method="POST">
+                            <?php echo csrf_field(); ?>
+                            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                                <input type="text" class="px-input" style="flex:1; min-width:160px;" placeholder="Admin username" name="adminInput" value="<?php echo e($inputValue); ?>">
+                                <button type="submit" class="px-btn px-btn-outline px-btn-sm" name="check">Check</button>
+                            </div>
+                            <p class="px-text-sm px-text-muted px-mt-2">Status: <strong style="color:var(--px-forest);"><?php echo e($AdminStatus); ?></strong></p>
+                            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:16px;">
+                                <button class="px-btn px-btn-primary px-btn-sm" name="activate" type="submit">Activate</button>
+                                <button class="px-btn px-btn-outline px-btn-sm" name="deactivate" type="submit">Deactivate</button>
+                                <button class="px-btn px-btn-danger px-btn-sm" name="delete" type="submit" onclick="return confirm('Delete this admin account?');">Delete</button>
+                            </div>
+                        </form>
+                    </div>
+                </section>
+            </main>
         </div>
     </div>
-
-    <?php include __DIR__ . '/footer.php'; ?>
-    <script src="./JS/manager_DB.js"></script>
+    <script src="./JS/motion.js" defer></script>
 </body>
 </html>

@@ -24,7 +24,7 @@ if (isset($_POST['Submit_frm'])) {
     } elseif ($formData['firstName'] === '' || $formData['lastname'] === '' || $formData['username'] === '' || $formData['email'] === '' || $pWord === '' || $confirmPwd === '') {
         $error = 'Please fill in all fields.';
     } elseif (!preg_match('/^[a-zA-Z0-9_.-]{3,50}$/', $formData['username'])) {
-        $error = 'Username must be 3-50 characters (letters, numbers, _, ., -).';
+        $error = 'Username must be 3–50 characters (letters, numbers, _, ., -).';
     } elseif (!filter_var($formData['email'], FILTER_VALIDATE_EMAIL)) {
         $error = 'Please enter a valid email address.';
     } elseif (strlen($pWord) < 8) {
@@ -72,69 +72,84 @@ if (isset($_POST['Submit_frm'])) {
         }
     }
 }
+$pxPageTitle = 'Create Account';
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Register</title>
-    <link rel="stylesheet" href="./CSS/index.css">
-    <link rel="stylesheet" href="./CSS/register.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
-    <link rel="icon" type="image/png" sizes="32x32" href="./Images/Pharmacy X Icon.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="./Images/Pharmacy X Icon.png">
+    <?php include __DIR__ . '/includes/ui_head.php'; ?>
 </head>
 <body>
-<div class="container">
-    <h2>Registration</h2>
-    <?php if ($error !== ''): ?>
-        <p style="color: #b42318; text-align: center; margin-bottom: 12px;"><?php echo e($error); ?></p>
-    <?php endif; ?>
-
-    <form action="register.php" method="POST" id="registrationForm">
-        <?php echo csrf_field(); ?>
-        <div class="form-row">
-            <div class="form-column">
-                <div class="form-group">
-                    <label for="firstName">First Name</label>
-                    <input type="text" id="firstName" name="firstName" placeholder="Enter Your First Name" value="<?php echo e($formData['firstName']); ?>" required>
-                </div>
-
-                <div class="form-group">
-                    <label for="username">Username</label>
-                    <input type="text" id="username" name="username" placeholder="Enter Your Username" value="<?php echo e($formData['username']); ?>" required>
-                </div>
-
-                <div class="form-group">
-                    <label for="password">Password</label>
-                    <input type="password" id="password" name="pword" placeholder="Minimum of 8 characters" minlength="8" required>
-                </div>
+    <div class="px-auth-shell">
+        <aside class="px-auth-visual">
+            <img src="./Images/product-image-slider-2.jpg" alt="" class="px-auth-visual-bg">
+            <a href="index.php" class="px-brand">
+                <img src="./Images/Pharmacy X.png" alt="PharmacyX" style="height:30px; filter:brightness(0) invert(1);">
+            </a>
+            <div style="max-width:400px;">
+                <span class="px-eyebrow px-eyebrow--light">Join PharmacyX</span>
+                <h2 class="px-h2 px-mt-1" style="color:#f7f4ee;">Personal care, <em>simplified</em>.</h2>
+                <p style="margin-top:16px; color:rgba(247,244,238,0.72); font-size:14.5px; line-height:1.7;">
+                    Create a customer account to order essentials, upload prescriptions privately, and receive timely order updates.
+                </p>
             </div>
+            <p style="font-size:12px; color:rgba(247,244,238,0.52);">&copy; <?php echo date('Y'); ?> PharmacyX</p>
+        </aside>
 
-            <div class="form-column">
-                <div class="form-group">
-                    <label for="lastname">Last Name</label>
-                    <input type="text" id="lastname" name="lastname" placeholder="Enter Your Last Name" value="<?php echo e($formData['lastname']); ?>" required>
-                </div>
+        <main class="px-auth-panel">
+            <div class="px-auth-box px-auth-box--wide px-enter">
+                <span class="px-eyebrow">Registration</span>
+                <h1>Create your account</h1>
+                <p class="px-auth-sub">Complete the details below to get started.</p>
 
-                <div class="form-group">
-                    <label for="email">Email</label>
-                    <input type="email" id="email" name="email" placeholder="mail@example.com" value="<?php echo e($formData['email']); ?>" required>
-                </div>
+                <?php if ($error !== ''): ?>
+                    <div class="px-alert px-alert--error"><?php echo e($error); ?></div>
+                <?php endif; ?>
 
-                <div class="form-group">
-                    <label for="confirmPassword">Confirm Password</label>
-                    <input type="password" id="confirmPassword" name="confirmPassword" placeholder="Minimum of 8 characters" minlength="8" required>
-                </div>
+                <form action="register.php" method="POST" id="registrationForm">
+                    <?php echo csrf_field(); ?>
+                    <div class="px-form-grid">
+                        <div class="px-field">
+                            <label for="firstName">First Name</label>
+                            <input type="text" id="firstName" class="px-input" name="firstName" placeholder="First name" value="<?php echo e($formData['firstName']); ?>" required>
+                        </div>
+                        <div class="px-field">
+                            <label for="lastname">Last Name</label>
+                            <input type="text" id="lastname" class="px-input" name="lastname" placeholder="Last name" value="<?php echo e($formData['lastname']); ?>" required>
+                        </div>
+                    </div>
+
+                    <div class="px-form-grid">
+                        <div class="px-field">
+                            <label for="username">Username</label>
+                            <input type="text" id="username" class="px-input" name="username" placeholder="Choose a username" value="<?php echo e($formData['username']); ?>" required>
+                        </div>
+                        <div class="px-field">
+                            <label for="email">Email Address</label>
+                            <input type="email" id="email" class="px-input" name="email" placeholder="you@example.com" value="<?php echo e($formData['email']); ?>" required>
+                        </div>
+                    </div>
+
+                    <div class="px-form-grid">
+                        <div class="px-field">
+                            <label for="password">Password</label>
+                            <input type="password" id="password" class="px-input" name="pword" placeholder="Minimum 8 characters" minlength="8" required>
+                        </div>
+                        <div class="px-field">
+                            <label for="confirmPassword">Confirm Password</label>
+                            <input type="password" id="confirmPassword" class="px-input" name="confirmPassword" placeholder="Re-enter password" minlength="8" required>
+                        </div>
+                    </div>
+
+                    <button type="submit" name="Submit_frm" id="submit" class="px-btn px-btn-primary px-btn-block px-mt-1">Create Account</button>
+                </form>
+
+                <p class="px-mt-3 px-text-sm px-text-muted" style="text-align:center;">
+                    Already have an account? <a href="./signin.php" class="px-auth-link">Sign in</a>
+                </p>
             </div>
-        </div>
-
-        <br>
-        <button type="submit" name="Submit_frm" id="submit">Create Account</button>
-    </form>
-</div>
+        </main>
+    </div>
+    <script src="./JS/motion.js" defer></script>
 </body>
 </html>

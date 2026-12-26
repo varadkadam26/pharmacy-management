@@ -55,7 +55,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !verify_csrf()) {
             send_order_confirmation_email($uRow['email'], $uRow['first_name'], $order_id, (string)$product['product_name'], $quantity, $total_price);
         }
         send_admin_order_notification($order_id, $username, (string)$product['product_name'], $quantity, $total_price);
-        $message = 'Order placed successfully! Please upload your payment slip below.';
+        $message = 'Order #' . $order_id . ' placed successfully. Please upload your bank transfer slip below.';
         $messageType = 'success';
     } else {
         $message = 'Failed to place order. Please try again.';
@@ -71,7 +71,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !verify_csrf()) {
     $postal_code = trim((string)($_POST['postal_code'] ?? ''));
     $quantity = max(1, min(1000, (int)($_POST['quantity'] ?? 1)));
 
-    $stmt = $Connection->prepare('SELECT product_name, price FROM Products WHERE product_id = ? LIMIT 1');
+    $stmt = $Connection->prepare('SELECT price FROM Products WHERE product_id = ? LIMIT 1');
     $stmt->bind_param('i', $product_id);
     $stmt->execute();
     $product = $stmt->get_result()->fetch_assoc();
@@ -79,7 +79,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !verify_csrf()) {
 
     if ($product) {
         $total_price = (float)$product['price'] * $quantity;
-
         $update = $Connection->prepare(
             'UPDATE Orders
              SET qty = ?, receiver_name = ?, street = ?, city = ?, postal_code = ?, Order_total = ?
@@ -87,7 +86,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !verify_csrf()) {
         );
         $update->bind_param('issssdis', $quantity, $fullname, $street, $city, $postal_code, $total_price, $order_id, $username);
         if ($update->execute()) {
-            $message = 'Order updated successfully!';
+            $message = 'Order updated successfully.';
             $messageType = 'success';
         } else {
             $message = 'Failed to update order.';
@@ -149,7 +148,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !verify_csrf()) {
 
             if ($insert->execute()) {
                 $insert->close();
-                flash_set('success', 'Payment submitted successfully!');
+                flash_set('success', 'Payment slip submitted securely! We will verify it shortly.');
                 redirect('./my_orders.php');
             } else {
                 $insert->close();
@@ -182,7 +181,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !verify_csrf()) {
 
     if ($del->execute() && $del->affected_rows > 0) {
         $del->close();
-        flash_set('success', 'Order deleted successfully.');
+        flash_set('success', 'Order removed successfully.');
         redirect('./products.php');
     } else {
         $del->close();
@@ -190,7 +189,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !verify_csrf()) {
         $messageType = 'error';
     }
 } else {
-    // Load the user's most recent order for convenience if visited directly
     $stmt = $Connection->prepare('SELECT order_id, product_id, Order_total FROM Orders WHERE user_name = ? ORDER BY order_id DESC LIMIT 1');
     $stmt->bind_param('s', $username);
     $stmt->execute();
@@ -202,77 +200,101 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !verify_csrf()) {
         $total_price = (float)$latest['Order_total'];
     }
 }
+$pxPageTitle = 'Payment Submission';
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Payment</title>
-    <link rel="stylesheet" href="./CSS/index.css">
-    <link rel="stylesheet" href="./CSS/order_product.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
-    <link rel="icon" type="image/png" sizes="32x32" href="./Images/Pharmacy X Icon.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="./Images/Pharmacy X Icon.png">
+    <?php include __DIR__ . '/includes/ui_head.php'; ?>
 </head>
 <body>
     <?php include __DIR__ . '/header.php'; ?>
 
-    <div class="container">
-        <?php if ($message !== ''): ?>
-            <p style="text-align:center; padding:8px; color: <?php echo $messageType === 'error' ? '#b42318' : '#0b7a3b'; ?>;">
-                <?php echo e($message); ?>
-            </p>
-        <?php endif; ?>
-
-        <form action="paymentpage.php" method="POST" enctype="multipart/form-data">
-            <?php echo csrf_field(); ?>
-            <input type="hidden" name="order_id" value="<?php echo $order_id; ?>">
-            <hr>
-
-            <div class="step">
-                <h3>Step 2</h3>
-                <label for="calculated-amount">Calculated Amount (Rs.)</label>
-                <input type="text" id="calculated-amount" name="calculated_amount" value="<?php echo e(number_format($total_price, 2, '.', '')); ?>" readonly>
+    <main>
+        <section class="px-page-hero">
+            <div class="px-container px-enter">
+                <span class="px-eyebrow">Step 2 of 2</span>
+                <h1>Complete payment</h1>
+                <p>Upload your bank deposit slip privately. All slips are protected from public access.</p>
             </div>
+        </section>
 
-            <hr>
+        <section class="px-section px-section--tight">
+            <div class="px-container" style="max-width:720px;">
+                <?php if ($message !== ''): ?>
+                    <div class="px-alert <?php echo $messageType === 'error' ? 'px-alert--error' : 'px-alert--success'; ?>">
+                        <?php echo e($message); ?>
+                    </div>
+                <?php endif; ?>
 
-            <div class="step">
-                <h3>Step 3</h3>
-                <label for="deposited-amount">Deposited Amount</label>
-                <input type="number" step="0.01" min="0.01" id="deposited-amount" name="deposited_amount" required>
+                <div class="px-card px-reveal">
+                    <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:20px; margin-bottom:24px; border-bottom:1px solid var(--px-border); flex-wrap:wrap; gap:12px;">
+                        <div>
+                            <span class="px-text-sm px-text-muted">Order Reference</span>
+                            <div class="px-h3"><?php echo $order_id > 0 ? '#' . $order_id : '—'; ?></div>
+                        </div>
+                        <div style="text-align:right;">
+                            <span class="px-text-sm px-text-muted">Amount Due</span>
+                            <div class="px-serif" style="font-size:2rem; line-height:1.1; color:var(--px-forest);">
+                                Rs. <?php echo e(number_format($total_price, 2)); ?>
+                            </div>
+                        </div>
+                    </div>
 
-                <label for="bank">Bank</label>
-                <input type="text" id="bank" name="bank" required>
+                    <form action="paymentpage.php" method="POST" enctype="multipart/form-data">
+                        <?php echo csrf_field(); ?>
+                        <input type="hidden" name="order_id" value="<?php echo $order_id; ?>">
 
-                <label for="payment-slip">Add Your Payment Slip (PDF, JPG, PNG — max 5 MB)</label>
-                <input type="file" id="payment-slip" name="payment_slip" accept=".pdf,.jpg,.jpeg,.png" required>
+                        <div class="px-form-grid">
+                            <div class="px-field">
+                                <label for="deposited-amount">Deposited Amount (Rs.)</label>
+                                <input type="number" step="0.01" min="0.01" id="deposited-amount" class="px-input" name="deposited_amount" value="<?php echo $total_price > 0 ? e(number_format($total_price, 2, '.', '')) : ''; ?>" required>
+                            </div>
+                            <div class="px-field">
+                                <label for="bank">Bank Name</label>
+                                <input type="text" id="bank" class="px-input" name="bank" placeholder="e.g. BOC, Commercial Bank" required>
+                            </div>
+                        </div>
 
-                <label for="payment-remark">Payment Remark</label>
-                <textarea id="payment-remark" name="payment_remark" placeholder="Type your comments" required></textarea>
+                        <div class="px-field">
+                            <label for="payment-slip">Payment Slip (Private Upload)</label>
+                            <div class="px-dropzone">
+                                <input type="file" id="payment-slip" name="payment_slip" accept=".pdf,.jpg,.jpeg,.png" required>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                                <div class="px-dropzone-title">Drop your payment slip here, or click to browse</div>
+                                <div class="px-dropzone-hint">PDF, JPG, or PNG &middot; Maximum 5 MB</div>
+                                <div class="px-dropzone-file"></div>
+                            </div>
+                        </div>
 
-                <button type="submit" name="Submit_payment" id="place-order-btn">Proceed Payment</button>
+                        <div class="px-field">
+                            <label for="payment-remark">Payment Remark</label>
+                            <textarea id="payment-remark" class="px-textarea" name="payment_remark" placeholder="Reference number or notes for verification" required style="min-height:92px;"></textarea>
+                        </div>
+
+                        <button type="submit" name="Submit_payment" class="px-btn px-btn-primary px-btn-block px-mt-1">
+                            Submit Payment Slip
+                        </button>
+                    </form>
+
+                    <?php if ($order_id > 0): ?>
+                        <div style="display:flex; flex-wrap:wrap; gap:12px; margin-top:20px; padding-top:20px; border-top:1px solid var(--px-border);">
+                            <form action="Update_order.php" method="POST" style="flex:1;">
+                                <?php echo csrf_field(); ?>
+                                <input type="hidden" name="product_id" value="<?php echo $product_id; ?>">
+                                <button type="submit" name="Edit_order" class="px-btn px-btn-outline px-btn-block px-btn-sm">Edit Order</button>
+                            </form>
+                            <form action="paymentpage.php" method="POST" style="flex:1;" onsubmit="return confirm('Delete this order?');">
+                                <?php echo csrf_field(); ?>
+                                <input type="hidden" name="order_id" value="<?php echo $order_id; ?>">
+                                <button type="submit" name="Delete_order" class="px-btn px-btn-danger px-btn-block px-btn-sm">Delete Order</button>
+                            </form>
+                        </div>
+                    <?php endif; ?>
+                </div>
             </div>
-        </form>
-        <br>
-
-        <?php if ($order_id > 0): ?>
-            <form action="paymentpage.php" method="POST" onsubmit="return confirm('Delete this order?');">
-                <?php echo csrf_field(); ?>
-                <input type="hidden" name="order_id" value="<?php echo $order_id; ?>">
-                <button type="submit" name="Delete_order" id="delete-order-btn">Delete Order</button>
-            </form>
-            <br>
-            <form action="Update_order.php" method="POST">
-                <?php echo csrf_field(); ?>
-                <input type="hidden" id="product_id" name="product_id" value="<?php echo $product_id; ?>">
-                <button type="submit" name="Edit_order" id="Edit_order">Edit Order</button>
-            </form>
-        <?php endif; ?>
-    </div>
+        </section>
+    </main>
 
     <?php include __DIR__ . '/footer.php'; ?>
 </body>

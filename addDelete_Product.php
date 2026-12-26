@@ -11,7 +11,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         redirect('./addDelete_Product.php');
     }
 
-    // Add product
     if (isset($_POST['submitbtn'])) {
         $product_name = trim((string)($_POST['product_name'] ?? ''));
         $price = (float)($_POST['price'] ?? 0);
@@ -46,32 +45,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
              VALUES (?, ?, ?, ?, ?, ?)'
         );
         $stmt->bind_param('ssdiss', $product_name, $description, $price, $quantity, $img_url, $expire_date);
-        if ($stmt->execute()) {
-            flash_set('success', 'Product added successfully.');
-        } else {
-            flash_set('error', 'Failed to add product.');
-        }
+        flash_set($stmt->execute() ? 'success' : 'error', $stmt->affected_rows > 0 ? 'Product added successfully.' : 'Failed to add product.');
         $stmt->close();
         redirect('./addDelete_Product.php');
     }
 
-    // Delete product
     if (isset($_POST['deletprdct'])) {
         $product_id = (int)($_POST['product_id'] ?? 0);
         if ($product_id > 0) {
             $stmt = $Connection->prepare('DELETE FROM Products WHERE product_id = ?');
             $stmt->bind_param('i', $product_id);
-            if ($stmt->execute()) {
-                flash_set('success', 'Product deleted successfully.');
-            } else {
-                flash_set('error', 'Failed to delete product.');
-            }
+            flash_set($stmt->execute() ? 'success' : 'error', 'Product deleted.');
             $stmt->close();
         }
         redirect('./addDelete_Product.php');
     }
 
-    // Edit product
     if (isset($_POST['editprdct'])) {
         $product_id = (int)($_POST['product_id'] ?? 0);
         $qty = max(0, (int)($_POST['qtyedit'] ?? 0));
@@ -79,114 +68,144 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($product_id > 0) {
             $stmt = $Connection->prepare('UPDATE Products SET stock_quantity = ?, price = ? WHERE product_id = ?');
             $stmt->bind_param('idi', $qty, $price, $product_id);
-            if ($stmt->execute()) {
-                flash_set('success', 'Product updated successfully.');
-            } else {
-                flash_set('error', 'Failed to update product.');
-            }
+            flash_set($stmt->execute() ? 'success' : 'error', 'Product updated.');
             $stmt->close();
         }
         redirect('./addDelete_Product.php');
     }
 }
 
-$products = $Connection->query('SELECT product_id, product_name, stock_quantity, price FROM Products ORDER BY product_id ASC')->fetch_all(MYSQLI_ASSOC);
+$products = $Connection->query('SELECT product_id, product_name, stock_quantity, price, image_url FROM Products ORDER BY product_id ASC')->fetch_all(MYSQLI_ASSOC);
+$pxPageTitle = 'Manage Products';
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Manage Products</title>
-    <link rel="stylesheet" href="./CSS/index.css">
-    <link rel="stylesheet" href="./CSS/addDelete_Product.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
-    <link rel="icon" type="image/png" sizes="32x32" href="./Images/Pharmacy X Icon.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="./Images/Pharmacy X Icon.png">
+    <?php include __DIR__ . '/includes/ui_head.php'; ?>
 </head>
 <body>
-    <?php include __DIR__ . '/header.php'; ?>
-
-    <?php if ($flash): ?>
-        <p style="text-align:center; padding:8px; color: <?php echo $flash['type'] === 'success' ? '#0b7a3b' : '#b42318'; ?>;">
-            <?php echo e($flash['message']); ?>
-        </p>
-    <?php endif; ?>
-
-    <div class="product-form">
-        <h2>Product Add</h2>
-        <div class="add-product-form">
-            <div class="add-product-form-container">
-                <form action="addDelete_Product.php" method="POST" enctype="multipart/form-data">
-                    <?php echo csrf_field(); ?>
-                    <div class="add-porduct-row">
-                        <input type="text" class="add-products-inputs product-name" placeholder="Product Name" name="product_name" onkeyup="checkProductDetails();" required>
-                        <input type="number" step="0.01" min="0" class="add-products-inputs product-name-input product-price" placeholder="Price" name="price" onkeyup="checkProductDetails();" required>
-                    </div>
-                    <div class="add-product-row">
-                        <input type="date" class="add-products-inputs" placeholder="Expire Date" name="expire_date">
-                        <input type="number" min="0" class="add-products-inputs" placeholder="Quantity" name="quantity" required>
-                    </div>
-                    <div class="add-product row">
-                        <input type="file" class="add-product-inputs choose-file-input" name="prdct_IMAGE" accept=".jpg,.jpeg,.png,.webp">
-                    </div>
-                    <div class="add-product-row description_box">
-                        <textarea name="description" placeholder="Description" cols="55" rows="4"></textarea>
-                    </div>
-                    <div class="error-content"></div>
-                    <div class="submit-button-container">
-                        <button class="submit-button" name="submitbtn" type="submit">Submit</button>
-                    </div>
-                </form>
+    <div class="px-drawer-backdrop" id="px-side-backdrop"></div>
+    <div class="px-dash">
+        <aside class="px-sidebar" id="px-sidebar">
+            <a href="index.php" class="px-sidebar-brand">
+                <img src="./Images/Pharmacy X.png" alt="PharmacyX">
+            </a>
+            <div class="px-sidebar-role">Admin Console</div>
+            <nav class="px-sidebar-nav">
+                <a href="admin_DB.php">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                    Overview
+                </a>
+                <a href="addDelete_Product.php" class="is-active">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/></svg>
+                    Products
+                </a>
+                <a href="index.php">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+                    Storefront
+                </a>
+                <a href="logout.php" onclick="return confirm('Sign out now?')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                    Sign Out
+                </a>
+            </nav>
+            <div class="px-sidebar-foot">
+                Signed in as <strong><?php echo e($_SESSION['username']); ?></strong>
             </div>
-        </div>
-    </div>
+        </aside>
 
-    <div class="product-container">
-        <div class="product-heading">
-            <h2 class="product-list-heading">Products</h2>
-        </div>
+        <div class="px-dash-main">
+            <header class="px-dash-topbar">
+                <div style="display:flex; align-items:center; gap:12px;">
+                    <button type="button" class="px-sidebar-toggle" data-sidebar-toggle aria-label="Toggle sidebar">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="3" y1="7" x2="21" y2="7"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="17" x2="21" y2="17"/></svg>
+                    </button>
+                    <h1 class="px-dash-title">Product Inventory</h1>
+                </div>
+                <a href="admin_DB.php" class="px-btn px-btn-outline px-btn-sm">&larr; Back</a>
+            </header>
 
-        <div class="products-list-container">
-            <table>
-                <tr>
-                    <th>Product ID</th>
-                    <th>Product Name</th>
-                    <th>Quantity</th>
-                    <th>Price</th>
-                    <th>Edit</th>
-                    <th>Delete</th>
-                </tr>
-                <?php if (!empty($products)): ?>
-                    <?php foreach ($products as $row):
-                        $pID = (int)$row['product_id'];
-                        $formId = 'prod-form-' . $pID;
-                    ?>
-                        <tr>
-                            <td><?php echo $pID; ?></td>
-                            <td><?php echo e($row['product_name']); ?></td>
-                            <td>
-                                <form id="<?php echo $formId; ?>" action="addDelete_Product.php" method="POST">
-                                    <?php echo csrf_field(); ?>
-                                    <input type="hidden" name="product_id" value="<?php echo $pID; ?>">
-                                    <input type="number" value="<?php echo (int)$row['stock_quantity']; ?>" min="0" name="qtyedit">
-                                </form>
-                            </td>
-                            <td><input type="number" step="0.01" min="0" value="<?php echo e($row['price']); ?>" name="Priceedt" form="<?php echo $formId; ?>"></td>
-                            <td><button type="submit" form="<?php echo $formId; ?>" name="editprdct" class="edit-product-button">Edit</button></td>
-                            <td><button type="submit" form="<?php echo $formId; ?>" name="deletprdct" class="delete-product-button" onclick="return confirm('Delete this product?');">Delete</button></td>
-                        </tr>
-                    <?php endforeach; ?>
-                <?php else: ?>
-                    <tr><td colspan="6">No products found</td></tr>
+            <main class="px-dash-content">
+                <?php if ($flash): ?>
+                    <div class="px-alert <?php echo $flash['type'] === 'success' ? 'px-alert--success' : 'px-alert--error'; ?>"><?php echo e($flash['message']); ?></div>
                 <?php endif; ?>
-            </table>
+
+                <section class="px-card px-enter">
+                    <h3 class="px-h3 px-mb-2">Add New Product</h3>
+                    <form action="addDelete_Product.php" method="POST" enctype="multipart/form-data">
+                        <?php echo csrf_field(); ?>
+                        <div class="px-form-grid">
+                            <div class="px-field"><label>Product Name</label><input type="text" class="px-input" name="product_name" required></div>
+                            <div class="px-field"><label>Price (Rs.)</label><input type="number" step="0.01" min="0" class="px-input" name="price" required></div>
+                        </div>
+                        <div class="px-form-grid">
+                            <div class="px-field"><label>Stock Quantity</label><input type="number" min="0" class="px-input" name="quantity" required></div>
+                            <div class="px-field"><label>Expiry Date (Optional)</label><input type="date" class="px-input" name="expire_date"></div>
+                        </div>
+                        <div class="px-field">
+                            <label>Product Image</label>
+                            <div class="px-dropzone" style="padding:18px;">
+                                <input type="file" name="prdct_IMAGE" accept=".jpg,.jpeg,.png,.webp">
+                                <div class="px-dropzone-title">Drop product image here, or click to upload</div>
+                                <div class="px-dropzone-hint">JPG, PNG, or WebP &middot; Max 3 MB</div>
+                                <div class="px-dropzone-file"></div>
+                            </div>
+                        </div>
+                        <div class="px-field"><label>Description</label><textarea class="px-textarea" name="description" style="min-height:84px;"></textarea></div>
+                        <button class="px-btn px-btn-primary px-btn-sm" name="submitbtn" type="submit">Add Product</button>
+                    </form>
+                </section>
+
+                <section class="px-reveal">
+                    <h2 class="px-h2 px-mb-2">Current Inventory (<?php echo count($products); ?>)</h2>
+                    <div class="px-table-wrap">
+                        <table class="px-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Product</th>
+                                    <th>Stock</th>
+                                    <th>Price (Rs.)</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <?php if (!empty($products)): ?>
+                                    <?php foreach ($products as $row):
+                                        $pID = (int)$row['product_id'];
+                                        $formId = 'prod-form-' . $pID;
+                                    ?>
+                                        <tr>
+                                            <td><strong>#<?php echo $pID; ?></strong></td>
+                                            <td><?php echo e($row['product_name']); ?></td>
+                                            <td>
+                                                <form id="<?php echo $formId; ?>" action="addDelete_Product.php" method="POST">
+                                                    <?php echo csrf_field(); ?>
+                                                    <input type="hidden" name="product_id" value="<?php echo $pID; ?>">
+                                                    <input class="px-input" style="max-width:100px; min-height:38px;" type="number" value="<?php echo (int)$row['stock_quantity']; ?>" min="0" name="qtyedit">
+                                                </form>
+                                            </td>
+                                            <td>
+                                                <input class="px-input" style="max-width:120px; min-height:38px;" type="number" step="0.01" min="0" value="<?php echo e($row['price']); ?>" name="Priceedt" form="<?php echo $formId; ?>">
+                                            </td>
+                                            <td>
+                                                <div style="display:flex; gap:8px;">
+                                                    <button type="submit" form="<?php echo $formId; ?>" name="editprdct" class="px-btn px-btn-outline px-btn-sm">Save</button>
+                                                    <button type="submit" form="<?php echo $formId; ?>" name="deletprdct" class="px-btn px-btn-danger px-btn-sm" onclick="return confirm('Delete this product?');">Delete</button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    <?php endforeach; ?>
+                                <?php else: ?>
+                                    <tr><td colspan="5" style="text-align:center; padding:32px; color:var(--px-muted);">No products found.</td></tr>
+                                <?php endif; ?>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </main>
         </div>
     </div>
-
-    <?php include __DIR__ . '/footer.php'; ?>
-    <script src="./JS/addDelete_Product.js"></script>
+    <script src="./JS/motion.js" defer></script>
 </body>
 </html>

@@ -8,7 +8,6 @@ $notice = '';
 $noticeType = 'info';
 $flash = flash_get();
 
-// Handle POST actions
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!verify_csrf()) {
         $notice = 'Invalid security token. Please refresh and try again.';
@@ -92,7 +91,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ['image/jpeg', 'image/png', 'image/webp'],
             2097152
         );
-
         if (!$upload['ok']) {
             $notice = $upload['error'] ?? 'Profile picture upload failed.';
             $noticeType = 'error';
@@ -114,7 +112,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-// Fetch user data
 $stmt = $Connection->prepare('SELECT user_name, first_name, last_name, email, phone_no, profilepic_url FROM User_info WHERE user_name = ? LIMIT 1');
 $stmt->bind_param('s', $username);
 $stmt->execute();
@@ -130,162 +127,157 @@ $profilePicUrl = $storedPic !== ''
     ? './Images/Profile_Pics/' . rawurlencode($storedPic)
     : './Images/Profile_Pics/student-avatar-illustratio.jpg';
 
-// Fetch inbox messages with replies
 $stmt = $Connection->prepare('SELECT message_id, message_text, response_text FROM Messages WHERE response_text IS NOT NULL AND user_name = ? ORDER BY message_date DESC');
 $stmt->bind_param('s', $username);
 $stmt->execute();
 $messages = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 $stmt->close();
+$pxPageTitle = 'My Profile';
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Profile</title>
-    <link rel="stylesheet" href="./CSS/index.css">
-    <link rel="stylesheet" href="./CSS/my_account.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
-    <link rel="icon" type="image/png" sizes="32x32" href="./Images/Pharmacy X Icon.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="./Images/Pharmacy X Icon.png">
+    <?php include __DIR__ . '/includes/ui_head.php'; ?>
 </head>
 <body>
     <?php include __DIR__ . '/header.php'; ?>
 
-    <?php if ($flash): ?>
-        <p style="text-align:center; padding:10px; color: <?php echo $flash['type'] === 'success' ? '#0b7a3b' : '#b42318'; ?>;">
-            <?php echo e($flash['message']); ?>
-        </p>
-    <?php endif; ?>
-    <?php if ($notice !== ''): ?>
-        <p style="text-align:center; padding:10px; color: <?php echo $noticeType === 'error' ? '#b42318' : '#0b7a3b'; ?>;">
-            <?php echo e($notice); ?>
-        </p>
-    <?php endif; ?>
+    <main>
+        <section class="px-page-hero">
+            <div class="px-container px-enter">
+                <span class="px-eyebrow">Account Settings</span>
+                <h1>Hello, <?php echo e($firstName); ?>.</h1>
+                <p>Manage your contact details, password, and pharmacist inbox replies.</p>
+            </div>
+        </section>
 
-    <div class="my-account-content">
-        <div class="edit-container">
-            <div class="profile-pic">
-                <img src="<?php echo e($profilePicUrl); ?>" alt="Profile Picture">
-            </div>
-            <div class="upload-profile">
-                <form action="my_account.php" method="POST" enctype="multipart/form-data">
-                    <?php echo csrf_field(); ?>
-                    <input type="file" name="profilePIC" class="profilePIC" accept=".jpg,.jpeg,.png,.webp" required>
-                    <button type="submit" name="addProfilePic" class="addProfileBtn">Add Picture</button>
-                </form>
-            </div>
-            <div class="background-img">
-                <img src="./Images/myaccount-background-image.png" alt="Background">
-            </div>
-            <div class="delete-account-container">
-                <form action="my_account.php" method="POST" onsubmit="return confirm('Are you sure you want to delete this account?');">
-                    <?php echo csrf_field(); ?>
-                    <button type="submit" name="deleteBtn" class="delete-account-button">Delete Account</button>
-                </form>
-            </div>
-        </div>
-
-        <div class="box">
-            <div class="account-information-form-container">
-                <form action="my_account.php" method="POST">
-                    <?php echo csrf_field(); ?>
-                    <div class="my-account-form">
-                        <h3>Account Information</h3>
-                        <div class="account-edit">
-                            <div class="input-container">
-                                <label>First Name</label>
-                                <input type="text" name="F_name" value="<?php echo e($firstName); ?>" required>
-                            </div>
-                            <div class="input-container">
-                                <label>Last Name</label>
-                                <input type="text" name="L_name" value="<?php echo e($lastName); ?>" required>
-                            </div>
-                        </div>
-                        <div class="account-edit">
-                            <div class="input-container">
-                                <label>Username</label>
-                                <input type="text" name="username" value="<?php echo e($username); ?>" disabled>
-                            </div>
-                            <div class="input-container">
-                                <label>Phone Number</label>
-                                <input type="text" name="phone" value="<?php echo e($phone); ?>">
-                            </div>
-                        </div>
-                        <div class="account-edit">
-                            <div class="input-container">
-                                <label>Email</label>
-                                <input type="email" name="email" value="<?php echo e($email); ?>" required>
-                            </div>
-                        </div>
-                        <div class="save-changes-container">
-                            <button type="submit" name="saveBtn" class="save-changes-button">Save Changes</button>
-                        </div>
-                    </div>
-                </form>
-            </div>
-
-            <div class="change-password-form-container">
-                <form action="my_account.php" method="post">
-                    <?php echo csrf_field(); ?>
-                    <div id="change-password-form">
-                        <h3>Change Password</h3>
-                        <div class="account-edit">
-                            <div class="input-container">
-                                <label>Current Password</label>
-                                <input type="password" name="pwd" required>
-                            </div>
-                        </div>
-                        <div class="account-edit">
-                            <div class="input-container">
-                                <label>New Password</label>
-                                <input type="password" name="newPwd" class="newPassword" minlength="8" required>
-                            </div>
-                            <div class="input-container">
-                                <label>Confirm Password</label>
-                                <input type="password" name="cnfmPwd" class="confirmPassword" minlength="8" onkeyup="checkPassword()" required>
-                            </div>
-                        </div>
-                        <div class="display-error"></div>
-                        <div class="save-changes-container">
-                            <button type="submit" name="changePwBtn" class="save-changes-button">Save Changes</button>
-                            <p id="error-message" style="color: red;"></p>
-                        </div>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
-
-    <div class="inbox-container">
-        <h2 class="inbox"><b>Inbox</b></h2>
-        <div class="inbox-content">
-            <table>
-                <tr>
-                    <th>Message ID</th>
-                    <th>Message</th>
-                    <th>Reply</th>
-                </tr>
-                <?php if (!empty($messages)): ?>
-                    <?php foreach ($messages as $msg): ?>
-                        <tr>
-                            <td><?php echo (int)$msg['message_id']; ?></td>
-                            <td><?php echo e($msg['message_text']); ?></td>
-                            <td><?php echo e($msg['response_text']); ?></td>
-                        </tr>
-                    <?php endforeach; ?>
-                <?php else: ?>
-                    <tr>
-                        <td colspan="3">No messages found</td>
-                    </tr>
+        <section class="px-section px-section--tight">
+            <div class="px-container">
+                <?php if ($flash): ?>
+                    <div class="px-alert <?php echo $flash['type'] === 'success' ? 'px-alert--success' : 'px-alert--error'; ?>"><?php echo e($flash['message']); ?></div>
                 <?php endif; ?>
-            </table>
-        </div>
-    </div>
+                <?php if ($notice !== ''): ?>
+                    <div class="px-alert <?php echo $noticeType === 'error' ? 'px-alert--error' : 'px-alert--success'; ?>"><?php echo e($notice); ?></div>
+                <?php endif; ?>
 
-    <script src="./JS/my_account.js"></script>
+                <div class="px-split" style="grid-template-columns: 0.72fr 1.28fr; align-items:start; gap:28px;">
+                    <!-- Profile Card -->
+                    <aside class="px-card px-reveal" style="text-align:center;">
+                        <img src="<?php echo e($profilePicUrl); ?>" alt="Profile Picture" style="width:108px; height:108px; border-radius:50%; object-fit:cover; margin:0 auto 16px; border:2px solid var(--px-border);">
+                        <h3 class="px-h3"><?php echo e($firstName . ' ' . $lastName); ?></h3>
+                        <p class="px-text-sm px-text-muted">@<?php echo e($username); ?></p>
+
+                        <form action="my_account.php" method="POST" enctype="multipart/form-data" class="px-mt-3">
+                            <?php echo csrf_field(); ?>
+                            <div class="px-dropzone" style="padding:18px 14px;">
+                                <input type="file" name="profilePIC" accept=".jpg,.jpeg,.png,.webp" required>
+                                <div class="px-dropzone-title" style="font-size:13px;">Choose new photo</div>
+                                <div class="px-dropzone-hint">JPG, PNG, WebP (max 2 MB)</div>
+                                <div class="px-dropzone-file"></div>
+                            </div>
+                            <button type="submit" name="addProfilePic" class="px-btn px-btn-outline px-btn-sm px-btn-block px-mt-2">Update Photo</button>
+                        </form>
+
+                        <div style="margin-top:24px; padding-top:20px; border-top:1px solid var(--px-border);">
+                            <form action="my_account.php" method="POST" onsubmit="return confirm('Permanently delete your account?');">
+                                <?php echo csrf_field(); ?>
+                                <button type="submit" name="deleteBtn" class="px-btn px-btn-danger px-btn-sm px-btn-block">Delete Account</button>
+                            </form>
+                        </div>
+                    </aside>
+
+                    <!-- Forms Column -->
+                    <div style="display:flex; flex-direction:column; gap:24px;">
+                        <div class="px-card px-reveal px-reveal-delay-1">
+                            <h3 class="px-h3 px-mb-2">Account Information</h3>
+                            <form action="my_account.php" method="POST">
+                                <?php echo csrf_field(); ?>
+                                <div class="px-form-grid">
+                                    <div class="px-field">
+                                        <label>First Name</label>
+                                        <input type="text" class="px-input" name="F_name" value="<?php echo e($firstName); ?>" required>
+                                    </div>
+                                    <div class="px-field">
+                                        <label>Last Name</label>
+                                        <input type="text" class="px-input" name="L_name" value="<?php echo e($lastName); ?>" required>
+                                    </div>
+                                </div>
+                                <div class="px-form-grid">
+                                    <div class="px-field">
+                                        <label>Username</label>
+                                        <input type="text" class="px-input" value="<?php echo e($username); ?>" disabled>
+                                    </div>
+                                    <div class="px-field">
+                                        <label>Phone Number</label>
+                                        <input type="text" class="px-input" name="phone" value="<?php echo e($phone); ?>">
+                                    </div>
+                                </div>
+                                <div class="px-field">
+                                    <label>Email Address</label>
+                                    <input type="email" class="px-input" name="email" value="<?php echo e($email); ?>" required>
+                                </div>
+                                <button type="submit" name="saveBtn" class="px-btn px-btn-primary px-btn-sm">Save Changes</button>
+                            </form>
+                        </div>
+
+                        <div class="px-card px-reveal px-reveal-delay-2">
+                            <h3 class="px-h3 px-mb-2">Change Password</h3>
+                            <form action="my_account.php" method="post">
+                                <?php echo csrf_field(); ?>
+                                <div class="px-field">
+                                    <label>Current Password</label>
+                                    <input type="password" class="px-input" name="pwd" required>
+                                </div>
+                                <div class="px-form-grid">
+                                    <div class="px-field">
+                                        <label>New Password</label>
+                                        <input type="password" class="px-input" name="newPwd" minlength="8" required>
+                                    </div>
+                                    <div class="px-field">
+                                        <label>Confirm Password</label>
+                                        <input type="password" class="px-input" name="cnfmPwd" minlength="8" required>
+                                    </div>
+                                </div>
+                                <button type="submit" name="changePwBtn" class="px-btn px-btn-primary px-btn-sm">Update Password</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Inbox Replies -->
+                <div class="px-mt-4 px-reveal">
+                    <h2 class="px-h2 px-mb-2">Pharmacist Inbox</h2>
+                    <div class="px-table-wrap">
+                        <table class="px-table">
+                            <thead>
+                                <tr>
+                                    <th>Ref</th>
+                                    <th>Your Message</th>
+                                    <th>Reply</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <?php if (!empty($messages)): ?>
+                                    <?php foreach ($messages as $msg): ?>
+                                        <tr>
+                                            <td><strong>#<?php echo (int)$msg['message_id']; ?></strong></td>
+                                            <td><?php echo e($msg['message_text']); ?></td>
+                                            <td><?php echo e($msg['response_text']); ?></td>
+                                        </tr>
+                                    <?php endforeach; ?>
+                                <?php else: ?>
+                                    <tr>
+                                        <td colspan="3" style="text-align:center; padding:32px; color:var(--px-muted);">No replies yet.</td>
+                                    </tr>
+                                <?php endif; ?>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
     <?php include __DIR__ . '/footer.php'; ?>
 </body>
 </html>

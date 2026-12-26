@@ -46,7 +46,7 @@ if (isset($_POST['submitBtn'])) {
                     $msgId = (int)$stmt->insert_id;
                     $stmt->close();
                     send_prescription_submission_email($email, $name, $msgId, $upload_name !== null);
-                    flash_set('success', 'Message sent successfully!');
+                    flash_set('success', 'Message received (Ref #' . $msgId . '). Our team will reply in your Inbox shortly.');
                     redirect('./contact.php');
                 } else {
                     $stmt->close();
@@ -56,95 +56,92 @@ if (isset($_POST['submitBtn'])) {
         }
     }
 }
+$pxPageTitle = 'Prescriptions & Contact';
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Contact Us</title>
-    <link rel="stylesheet" href="./CSS/index.css">
-    <link rel="stylesheet" href="./CSS/contact.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
-    <link rel="icon" type="image/png" sizes="32x32" href="./Images/Pharmacy X Icon.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="./Images/Pharmacy X Icon.png">
+    <?php include __DIR__ . '/includes/ui_head.php'; ?>
 </head>
 <body>
     <?php include __DIR__ . '/header.php'; ?>
 
-    <div class="contact_title">
-        <h1>Contact Us</h1>
-    </div>
-
-    <?php if ($flash): ?>
-        <p style="text-align:center; padding:8px; color: <?php echo $flash['type'] === 'success' ? '#0b7a3b' : '#b42318'; ?>;">
-            <?php echo e($flash['message']); ?>
-        </p>
-    <?php endif; ?>
-    <?php if ($error !== ''): ?>
-        <p style="text-align:center; padding:8px; color: #b42318;"><?php echo e($error); ?></p>
-    <?php endif; ?>
-
-    <div class="contact_content">
-        <div class="contact_img">
-            <img src="./Images/contact-us-img.jpg" alt="Contact PharmacyX">
-        </div>
-
-        <div class="contact_form_container">
-            <form action="contact.php" name="detailForm" method="POST" enctype="multipart/form-data">
-                <?php echo csrf_field(); ?>
-                <div class="contact-form">
-                    <div class="account-edit">
-                        <div class="input-container">
-                            <label>Name</label>
-                            <input type="text" name="F_name" class="F_name" required>
-                        </div>
-                        <div class="input-container">
-                            <label>Email</label>
-                            <input type="email" name="email" class="email" required>
-                        </div>
-                    </div>
-                    <div class="account-edit">
-                        <div class="input-container">
-                            <label>Phone Number</label>
-                            <input type="text" name="contact" class="contact" required>
-                        </div>
-                        <div class="input-container">
-                            <label>Attachment / Prescription (JPG, PNG, PDF — max 5 MB)</label>
-                            <input type="file" name="cntactFile" accept=".jpg,.jpeg,.png,.pdf">
-                        </div>
-                    </div>
-                    <div class="account-edit">
-                        <div class="input-container">
-                            <label>Message</label>
-                            <textarea rows="5" name="msg" class="msg" required></textarea>
-                        </div>
-                    </div>
-                    <div class="submit-button-container">
-                        <button type="submit" name="submitBtn" class="submit-button">Submit</button>
-                    </div>
-                </div>
-            </form>
-        </div>
-
-        <div class="contact-details">
-            <h3><b>PharmacyX (Pvt) Limited</b></h3><br>
-            <p>We’re here to help! Whether you have a question or need assistance,<br>
-                feel free to get in touch with us through any of the methods below.</p><br><br>
-            <p><b>Address :</b> 162/2, Havelock Road, Colombo 05</p><br>
-            <p><b>Email :</b> <a href="mailto:pharmacyX@gmail.com">pharmacyX@gmail.com</a></p><br>
-            <p><b>Phone :</b> +94 70 153 6490</p><br>
-            <div class="contact-icon">
-                <a href="https://www.facebook.com/public/PharmacyX/"><img src="./Images/facebook-icon.png" class="facebook" alt="Facebook"></a>
-                <a href="https://web.whatsapp.com/PharmacyX/"><img src="./Images/whatsapp-icon.jpg" class="whatsapp" alt="Whatsapp"></a>
-                <a href="https://lk.linkedin.com/in/PharmacyX"><img src="./Images/linkedin-logo.png" class="linkedin" alt="Linkedin"></a>
+    <main>
+        <section class="px-page-hero">
+            <div class="px-container px-enter">
+                <span class="px-eyebrow">Direct Support</span>
+                <h1>Prescriptions &amp; inquiries</h1>
+                <p>Send a message or securely attach a prescription. All uploads are kept strictly private.</p>
             </div>
-        </div>
-    </div>
+        </section>
 
-    <script src="./JS/contact.js"></script>
+        <section class="px-section px-section--tight">
+            <div class="px-container">
+                <?php if ($flash): ?>
+                    <div class="px-alert <?php echo $flash['type'] === 'success' ? 'px-alert--success' : 'px-alert--error'; ?>"><?php echo e($flash['message']); ?></div>
+                <?php endif; ?>
+                <?php if ($error !== ''): ?>
+                    <div class="px-alert px-alert--error"><?php echo e($error); ?></div>
+                <?php endif; ?>
+
+                <div class="px-split" style="grid-template-columns: 1.25fr 0.75fr; align-items:start; gap:36px;">
+                    <div class="px-card px-reveal">
+                        <form action="contact.php" name="detailForm" method="POST" enctype="multipart/form-data">
+                            <?php echo csrf_field(); ?>
+                            <div class="px-form-grid">
+                                <div class="px-field">
+                                    <label>Full Name</label>
+                                    <input type="text" class="px-input" name="F_name" placeholder="Your name" required>
+                                </div>
+                                <div class="px-field">
+                                    <label>Email Address</label>
+                                    <input type="email" class="px-input" name="email" placeholder="you@example.com" required>
+                                </div>
+                            </div>
+
+                            <div class="px-field">
+                                <label>Phone Number</label>
+                                <input type="text" class="px-input" name="contact" placeholder="+94 7X XXX XXXX" required>
+                            </div>
+
+                            <div class="px-field">
+                                <label>Prescription / Attachment (Optional)</label>
+                                <div class="px-dropzone">
+                                    <input type="file" name="cntactFile" accept=".jpg,.jpeg,.png,.pdf">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                                    <div class="px-dropzone-title">Drag &amp; drop prescription, or click to select</div>
+                                    <div class="px-dropzone-hint">JPG, PNG, or PDF &middot; Maximum 5 MB &middot; Stored privately</div>
+                                    <div class="px-dropzone-file"></div>
+                                </div>
+                            </div>
+
+                            <div class="px-field">
+                                <label>Message</label>
+                                <textarea class="px-textarea" name="msg" placeholder="Tell us how we can help..." required></textarea>
+                            </div>
+
+                            <button type="submit" name="submitBtn" class="px-btn px-btn-primary px-btn-block">Send Securely</button>
+                        </form>
+                    </div>
+
+                    <aside class="px-reveal px-reveal-delay-1" style="display:flex; flex-direction:column; gap:20px;">
+                        <div class="px-split-media" style="aspect-ratio:16/10;">
+                            <img src="./Images/contact-us-img.jpg" alt="PharmacyX Support" loading="lazy">
+                        </div>
+                        <div class="px-card" style="background:var(--px-ivory-deep);">
+                            <span class="px-eyebrow">PharmacyX Pvt. Ltd.</span>
+                            <div class="px-mt-2" style="display:flex; flex-direction:column; gap:10px; font-size:14px;">
+                                <p><strong>Address</strong><br><span class="px-text-muted">162/2, Havelock Road, Colombo 05</span></p>
+                                <p><strong>Email</strong><br><a href="mailto:pharmacyX@gmail.com" class="px-auth-link">pharmacyX@gmail.com</a></p>
+                                <p><strong>Phone</strong><br><span class="px-text-muted">+94 70 153 6490</span></p>
+                            </div>
+                        </div>
+                    </aside>
+                </div>
+            </div>
+        </section>
+    </main>
+
     <?php include __DIR__ . '/footer.php'; ?>
 </body>
 </html>

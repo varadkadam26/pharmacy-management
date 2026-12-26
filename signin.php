@@ -29,7 +29,7 @@ if (isset($_POST['signin'])) {
 
             if ($row && verify_and_upgrade_password($Connection, $row['user_name'], $password, $row['password'])) {
                 if ($row['acc_status'] !== 'Active') {
-                    $errors = 'Account is deactivated. Contact <a href="./contact.php">HERE</a>';
+                    $errors = 'Account is deactivated. Contact <a href="./contact.php" class="px-auth-link">support</a>.';
                 } else {
                     clear_login_attempts($Connection, $ip, $row['user_name']);
                     session_regenerate_id(true);
@@ -52,79 +52,84 @@ if (isset($_POST['signin'])) {
                 }
             } else {
                 record_login_attempt($Connection, $ip, $user_name);
-                $errors = 'Invalid Username or Password';
+                $errors = 'Invalid username or password.';
             }
         }
     }
 }
+$pxPageTitle = 'Sign In';
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sign In</title>
-  <link rel="stylesheet" href="./CSS/signin.css">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="icon" type="image/png" sizes="32x32" href="./Images/Pharmacy X Icon.png">
-  <link rel="icon" type="image/png" sizes="16x16" href="./Images/Pharmacy X Icon.png">
+    <?php include __DIR__ . '/includes/ui_head.php'; ?>
 </head>
 <body>
-  <div class="container-top">
-    <div class="main-container">
-      <div class="container">
-        <div class="login-container">
-          <div class="login-image-container">
-            <img src="./Images/Login-image.jpg" alt="PharmacyX Login" class="login-image">
-          </div>
-          <div class="login-form">
-            <form action="signin.php" method="post">
-              <?php echo csrf_field(); ?>
-              <h3 class="login-heading">Log In</h3>
-              <?php if ($flash): ?>
-                <p style="color: <?php echo $flash['type'] === 'success' ? '#0b7a3b' : '#b42318'; ?>; text-align: center; margin-bottom: 10px;">
-                  <?php echo e($flash['message']); ?>
+    <div class="px-auth-shell">
+        <aside class="px-auth-visual">
+            <img src="./Images/Login-image.jpg" alt="" class="px-auth-visual-bg">
+            <a href="index.php" class="px-brand">
+                <img src="./Images/Pharmacy X.png" alt="PharmacyX" style="height:30px; filter:brightness(0) invert(1);">
+            </a>
+            <div style="max-width:400px;">
+                <span class="px-eyebrow px-eyebrow--light">Member Access</span>
+                <h2 class="px-h2 px-mt-1" style="color:#f7f4ee;">Welcome back to <em>calm</em>, private care.</h2>
+                <p style="margin-top:16px; color:rgba(247,244,238,0.72); font-size:14.5px; line-height:1.7;">
+                    Access your order history, upload prescriptions securely, and manage deliveries from your PharmacyX account.
                 </p>
-              <?php endif; ?>
-              <div class="login-inputs-box">
-                <input type="text" class="username-box" name="username" placeholder="Username" required autocomplete="username">
-                <input type="password" class="username-box" name="password" placeholder="Password" id="password" required autocomplete="current-password">
-              </div>
-              <div class="special-tasks">
-                <div class="remember-me">
-                  <input type="checkbox" class="remember-me" id="showpw" onclick="showPassword()">
-                  <h4 class="remember-me-content">Show Password</h4>
-                </div>
-                <a href="./forgot_password.php" style="font-size:13px; color:#0098DA; text-decoration:none;">Forgot Password?</a>
-              </div>
-              <div class="login-button-container">
-                <button type="submit" name="signin" class="login-button">Login</button>
-              </div>
+            </div>
+            <p style="font-size:12px; color:rgba(247,244,238,0.52);">&copy; <?php echo date('Y'); ?> PharmacyX</p>
+        </aside>
 
-              <div class="signup-container">
-                <h3 class="signup-heading">Still don't have an account?</h3>
-                <div class="signup-button-container">
-                  <a href="./register.php" class="signup-button">Sign Up</a>
-                </div>
+        <main class="px-auth-panel">
+            <div class="px-auth-box px-enter">
+                <span class="px-eyebrow">Sign In</span>
+                <h1>Access your account</h1>
+                <p class="px-auth-sub">Enter your username and password to continue.</p>
 
+                <?php if ($flash): ?>
+                    <div class="px-alert <?php echo $flash['type'] === 'success' ? 'px-alert--success' : 'px-alert--error'; ?>">
+                        <?php echo e($flash['message']); ?>
+                    </div>
+                <?php endif; ?>
                 <?php if ($errors !== ''): ?>
-                  <p class="error"><?php echo $errors; ?></p>
+                    <div class="px-alert px-alert--error"><?php echo $errors; ?></div>
                 <?php endif; ?>
 
-                <div class="pages-container">
-                  <a href="./t&amp;c.php" class="page-links">Terms &amp; Conditions</a>
-                  <h4 class="middle-section">||</h4>
-                  <a href="./privacyPolicy.php" class="page-links">Privacy Policy</a>
-                </div>
-              </div>
-            </form>
-          </div>
-        </div>
-      </div>
+                <form action="signin.php" method="post">
+                    <?php echo csrf_field(); ?>
+                    <div class="px-field">
+                        <label for="username">Username</label>
+                        <input type="text" id="username" class="px-input" name="username" placeholder="Your username" required autocomplete="username">
+                    </div>
+
+                    <div class="px-field">
+                        <label for="password">Password</label>
+                        <div class="px-password-wrap">
+                            <input type="password" id="password" class="px-input" name="password" placeholder="Your password" required autocomplete="current-password">
+                            <button type="button" class="px-password-toggle" data-toggle-password="password" aria-label="Show password">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="px-auth-meta-row">
+                        <a href="./forgot_password.php" class="px-auth-link">Forgot password?</a>
+                        <a href="./index.php" class="px-text-muted">Return home</a>
+                    </div>
+
+                    <button type="submit" name="signin" class="px-btn px-btn-primary px-btn-block">Sign In</button>
+                </form>
+
+                <p class="px-mt-3 px-text-sm px-text-muted" style="text-align:center;">
+                    New to PharmacyX? <a href="./register.php" class="px-auth-link">Create an account</a>
+                </p>
+                <p class="px-mt-2 px-text-sm px-text-muted" style="text-align:center; font-size:12px;">
+                    <a href="./t&amp;c.php">Terms &amp; Conditions</a> &middot; <a href="./privacyPolicy.php">Privacy Policy</a>
+                </p>
+            </div>
+        </main>
     </div>
-  </div>
-  <script src="./JS/signin.js"></script>
+    <script src="./JS/motion.js" defer></script>
 </body>
 </html>

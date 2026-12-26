@@ -36,52 +36,73 @@ $street = (string)($order['street'] ?? '');
 $city = (string)($order['city'] ?? '');
 $postal_code = (string)($order['postal_code'] ?? '');
 $quantity = max(1, (int)($order['qty'] ?? 1));
+$pxPageTitle = 'Update Order';
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Update Order</title>
-    <link rel="stylesheet" href="./CSS/index.css">
-    <link rel="stylesheet" href="./CSS/order_product.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
-    <link rel="icon" type="image/png" sizes="32x32" href="./Images/Pharmacy X Icon.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="./Images/Pharmacy X Icon.png">
+    <?php include __DIR__ . '/includes/ui_head.php'; ?>
 </head>
 <body>
     <?php include __DIR__ . '/header.php'; ?>
 
-    <div class="container">
-        <h2>Update Your Order</h2>
-        <form action="./paymentpage.php" method="POST">
-            <?php echo csrf_field(); ?>
-            <div class="step">
-                <label for="username">First Name</label>
-                <input type="text" id="username" name="firstname" placeholder="First Name" value="<?php echo e($firstName); ?>" required>
-
-                <label for="fullname">Last Name</label>
-                <input type="text" id="fullname" name="Lastname" placeholder="Last Name" value="<?php echo e($lastName); ?>" required>
-
-                <label for="street">Address</label>
-                <input type="text" id="street" name="street" placeholder="Street" value="<?php echo e($street); ?>" required>
-                <input type="text" id="City" name="city" placeholder="City" value="<?php echo e($city); ?>" required>
-
-                <label for="postal-code">Postal Code</label>
-                <input type="text" id="postal-code" name="postal_code" placeholder="Enter Your Postal Code" value="<?php echo e($postal_code); ?>" required>
-
-                <label for="quantity">Quantity</label>
-                <input type="number" id="quantity" name="quantity" min="1" max="1000" value="<?php echo $quantity; ?>" required>
-
-                <br>
-                <input type="hidden" name="order_id" value="<?php echo $order_id; ?>">
-                <input type="hidden" id="product_id" name="product_id" value="<?php echo $product_id; ?>">
-                <button type="submit" id="place-order-btn" name="Updateandorder">Update And Proceed to Payment</button>
+    <main>
+        <section class="px-page-hero">
+            <div class="px-container px-enter">
+                <span class="px-eyebrow">Edit Order #<?php echo $order_id; ?></span>
+                <h1>Update delivery details</h1>
+                <p>Revise your address or quantity and proceed back to payment.</p>
             </div>
-        </form>
-    </div>
+        </section>
+
+        <section class="px-section px-section--tight">
+            <div class="px-container" style="max-width:680px;">
+                <div class="px-card px-reveal">
+                    <form action="./paymentpage.php" method="POST">
+                        <?php echo csrf_field(); ?>
+                        <input type="hidden" name="order_id" value="<?php echo $order_id; ?>">
+                        <input type="hidden" id="product_id" name="product_id" value="<?php echo $product_id; ?>">
+
+                        <div class="px-form-grid">
+                            <div class="px-field">
+                                <label for="username">First Name</label>
+                                <input type="text" id="username" class="px-input" name="firstname" value="<?php echo e($firstName); ?>" required>
+                            </div>
+                            <div class="px-field">
+                                <label for="fullname">Last Name</label>
+                                <input type="text" id="fullname" class="px-input" name="Lastname" value="<?php echo e($lastName); ?>" required>
+                            </div>
+                        </div>
+
+                        <div class="px-field">
+                            <label for="street">Street Address</label>
+                            <input type="text" id="street" class="px-input" name="street" value="<?php echo e($street); ?>" required>
+                        </div>
+
+                        <div class="px-form-grid">
+                            <div class="px-field">
+                                <label for="City">City</label>
+                                <input type="text" id="City" class="px-input" name="city" value="<?php echo e($city); ?>" required>
+                            </div>
+                            <div class="px-field">
+                                <label for="postal-code">Postal Code</label>
+                                <input type="text" id="postal-code" class="px-input" name="postal_code" value="<?php echo e($postal_code); ?>" required>
+                            </div>
+                        </div>
+
+                        <div class="px-field" style="max-width:180px;">
+                            <label for="quantity">Quantity</label>
+                            <input type="number" id="quantity" class="px-input" name="quantity" min="1" max="1000" value="<?php echo $quantity; ?>" required>
+                        </div>
+
+                        <button type="submit" id="place-order-btn" name="Updateandorder" class="px-btn px-btn-primary px-btn-block px-mt-2">
+                            Update &amp; Proceed to Payment
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
 
     <?php include __DIR__ . '/footer.php'; ?>
 </body>
