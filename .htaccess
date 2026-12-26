@@ -1,0 +1,88 @@
+# ============================================================================
+# PharmacyX Production .htaccess (Hostinger Apache / LiteSpeed Compatible)
+# ============================================================================
+
+# Disable directory listing
+Options -Indexes
+
+# Disable server signature
+ServerSignature Off
+
+# Default index
+DirectoryIndex index.php index.html
+
+# Block access to hidden files/directories (.git, .env, .DS_Store, etc.)
+<FilesMatch "^\.">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# Block access to sensitive extensions (config backups, SQL dumps, docs, logs)
+<FilesMatch "\.(sql|md|log|bak|old|orig|tmp|swp|ini|yml|yaml|json|lock|txt|env|sh)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# Explicitly block config example / populated production config in root
+<FilesMatch "^(production\.php|production\.example\.php|LICENSE)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# Rewrite rules: block direct web access to internal & sensitive folders
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Optional: Force HTTPS on Hostinger (uncomment after SSL is active on domain)
+    # RewriteCond %{HTTPS} !=on
+    # RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+    # RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+    # Deny internal/config/database/storage directories
+    RewriteRule ^(db_Config|Database|storage|Preview|\.git)(/.*)?$ - [F,L,NC]
+
+    # Deny direct access to sensitive legacy upload directories
+    # (Authorized access is served via download.php)
+    RewriteRule ^Images/(PaymentSlips|PrescriptionMessage|PrescriptionOrders)(/.*)?$ - [F,L,NC]
+
+    # Prevent script execution inside public image upload folders
+    RewriteRule ^Images/.*\.(php|php\d|phtml|phar|pl|py|jsp|asp|aspx|cgi|sh)$ - [F,L,NC]
+</IfModule>
+
+# Security headers
+<IfModule mod_headers.c>
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set X-XSS-Protection "1; mode=block"
+</IfModule>
+
+# PHP settings compatible with Apache/LiteSpeed (wrapped safely)
+<IfModule mod_php.c>
+    php_flag display_errors Off
+    php_flag log_errors On
+    php_value upload_max_filesize 6M
+    php_value post_max_size 8M
+</IfModule>
+<IfModule mod_php8.c>
+    php_flag display_errors Off
+    php_flag log_errors On
+    php_value upload_max_filesize 6M
+    php_value post_max_size 8M
+</IfModule>
+

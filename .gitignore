@@ -1,0 +1,14 @@
+# Secrets & local config
+db_Config/production.php
+production.php
+.env
+
+# Private uploads & logs
+storage/private_uploads/
+*.log
+
+# OS & deployment build artifacts
+.DS_Store
+deployment_package/
+*.zip
+
