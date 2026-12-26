@@ -139,6 +139,23 @@ CREATE TABLE IF NOT EXISTS `login_attempts` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
+-- Table structure for table `password_resets` (SMTP reset flow)
+-- --------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS `password_resets` (
+  `reset_id` int(11) NOT NULL AUTO_INCREMENT,
+  `user_name` varchar(100) NOT NULL,
+  `token_hash` char(64) NOT NULL,
+  `expires_at` datetime NOT NULL,
+  `used_at` datetime DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`reset_id`),
+  UNIQUE KEY `uniq_token_hash` (`token_hash`),
+  KEY `idx_reset_user` (`user_name`),
+  CONSTRAINT `fk_reset_user` FOREIGN KEY (`user_name`) REFERENCES `User_info` (`user_name`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
 -- Dumping data (preserving original repository records)
 -- NOTE: Invalid '0000-00-00' expire_date values normalized to NULL
 -- for strict MySQL 8.0 / MariaDB NO_ZERO_DATE compatibility.

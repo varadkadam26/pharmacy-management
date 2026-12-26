@@ -2,6 +2,7 @@
 require_once __DIR__ . '/db_Config/bootstrap.php';
 require_login('./signin.php');
 require_once __DIR__ . '/db_Config/config.php';
+require_once __DIR__ . '/includes/mailer.php';
 
 $username = (string)$_SESSION['username'];
 $message = '';
@@ -24,7 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !verify_csrf()) {
     $quantity = max(1, min(1000, (int)($_POST['quantity'] ?? 1)));
     $order_type = 'General';
 
-    $stmt = $Connection->prepare('SELECT price FROM Products WHERE product_id = ? LIMIT 1');
+    $stmt = $Connection->prepare('SELECT product_name, price FROM Products WHERE product_id = ? LIMIT 1');
     $stmt->bind_param('i', $product_id);
     $stmt->execute();
     $product = $stmt->get_result()->fetch_assoc();
@@ -45,6 +46,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !verify_csrf()) {
 
     if ($insert->execute()) {
         $order_id = (int)$insert->insert_id;
+        $uStmt = $Connection->prepare('SELECT email, first_name FROM User_info WHERE user_name = ? LIMIT 1');
+        $uStmt->bind_param('s', $username);
+        $uStmt->execute();
+        $uRow = $uStmt->get_result()->fetch_assoc();
+        $uStmt->close();
+        if ($uRow && !empty($uRow['email'])) {
+            send_order_confirmation_email($uRow['email'], $uRow['first_name'], $order_id, (string)$product['product_name'], $quantity, $total_price);
+        }
+        send_admin_order_notification($order_id, $username, (string)$product['product_name'], $quantity, $total_price);
         $message = 'Order placed successfully! Please upload your payment slip below.';
         $messageType = 'success';
     } else {
@@ -61,7 +71,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !verify_csrf()) {
     $postal_code = trim((string)($_POST['postal_code'] ?? ''));
     $quantity = max(1, min(1000, (int)($_POST['quantity'] ?? 1)));
 
-    $stmt = $Connection->prepare('SELECT price FROM Products WHERE product_id = ? LIMIT 1');
+    $stmt = $Connection->prepare('SELECT product_name, price FROM Products WHERE product_id = ? LIMIT 1');
     $stmt->bind_param('i', $product_id);
     $stmt->execute();
     $product = $stmt->get_result()->fetch_assoc();

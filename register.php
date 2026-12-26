@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/db_Config/bootstrap.php';
 require_once __DIR__ . '/db_Config/config.php';
+require_once __DIR__ . '/includes/mailer.php';
 
 $error = '';
 $formData = [
@@ -61,6 +62,7 @@ if (isset($_POST['Submit_frm'])) {
 
             if ($insert->execute()) {
                 $insert->close();
+                send_registration_email($formData['email'], $formData['firstName'], $formData['username']);
                 flash_set('success', 'Account created successfully! Please sign in.');
                 redirect('./signin.php');
             } else {

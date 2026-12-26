@@ -2,6 +2,7 @@
 require_once __DIR__ . '/db_Config/bootstrap.php';
 require_role('Admin', './index.php');
 require_once __DIR__ . '/db_Config/config.php';
+require_once __DIR__ . '/includes/mailer.php';
 
 $UserStatus = '-----';
 $inputValue = '';
@@ -82,6 +83,21 @@ if (isset($_POST['Shipped'])) {
         $stmt->bind_param('i', $orderID);
         $stmt->execute();
         $stmt->close();
+
+        $custStmt = $Connection->prepare(
+            'SELECT u.email, u.first_name
+             FROM Orders o
+             INNER JOIN User_info u ON u.user_name = o.user_name
+             WHERE o.order_id = ? LIMIT 1'
+        );
+        $custStmt->bind_param('i', $orderID);
+        $custStmt->execute();
+        $custRow = $custStmt->get_result()->fetch_assoc();
+        $custStmt->close();
+        if ($custRow && !empty($custRow['email'])) {
+            send_order_status_email($custRow['email'], $custRow['first_name'], $orderID, 'Shipped');
+        }
+
         flash_set('success', 'Order #' . $orderID . ' marked as Shipped.');
         redirect('./admin_DB.php');
     }

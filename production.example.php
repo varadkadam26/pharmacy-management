@@ -41,5 +41,19 @@ return [
 
     // Optional path to PHP error log file. Leave empty to use server default.
     'error_log' => '',
+
+    // ------------------------------------------------------------------------
+    // SMTP Email Configuration (Hostinger Email OR Gmail App Password)
+    // ------------------------------------------------------------------------
+    'smtp_enabled' => false,
+    'smtp_host' => 'smtp.hostinger.com', // or 'smtp.gmail.com'
+    'smtp_port' => 465,                  // 465 (ssl) or 587 (tls)
+    'smtp_encryption' => 'ssl',          // 'ssl' or 'tls'
+    'smtp_username' => 'YOUR_SMTP_EMAIL',
+    'smtp_password' => 'YOUR_SMTP_PASSWORD_OR_APP_PASSWORD',
+    'smtp_from_email' => 'YOUR_SMTP_EMAIL',
+    'smtp_from_name' => 'PharmacyX',
+    'admin_notify_email' => 'YOUR_ADMIN_EMAIL',
+    'site_url' => 'https://YOUR_DOMAIN.COM',
 ];
 

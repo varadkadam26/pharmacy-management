@@ -2,6 +2,7 @@
 require_once __DIR__ . '/db_Config/bootstrap.php';
 require_login('./signin.php');
 require_once __DIR__ . '/db_Config/config.php';
+require_once __DIR__ . '/includes/mailer.php';
 
 $error = '';
 $flash = flash_get();
@@ -42,7 +43,9 @@ if (isset($_POST['submitBtn'])) {
                 );
                 $stmt->bind_param('ssssss', $user_name, $name, $message_text, $contact_no, $email, $upload_name);
                 if ($stmt->execute()) {
+                    $msgId = (int)$stmt->insert_id;
                     $stmt->close();
+                    send_prescription_submission_email($email, $name, $msgId, $upload_name !== null);
                     flash_set('success', 'Message sent successfully!');
                     redirect('./contact.php');
                 } else {

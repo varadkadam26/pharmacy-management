@@ -97,6 +97,7 @@ if (isset($_POST['signin'])) {
                   <input type="checkbox" class="remember-me" id="showpw" onclick="showPassword()">
                   <h4 class="remember-me-content">Show Password</h4>
                 </div>
+                <a href="./forgot_password.php" style="font-size:13px; color:#0098DA; text-decoration:none;">Forgot Password?</a>
               </div>
               <div class="login-button-container">
                 <button type="submit" name="signin" class="login-button">Login</button>
