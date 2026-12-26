@@ -232,8 +232,13 @@ if (!defined('PHARMACYX_BOOTSTRAP_LOADED')) {
             throw new InvalidArgumentException('Invalid upload category.');
         }
         $dir = PRIVATE_UPLOAD_DIR . '/' . $subdir;
-        if (!is_dir($dir)) {
-            mkdir($dir, 0750, true);
+        if (!is_dir($dir) && !@mkdir($dir, 0750, true)) {
+            // Fallback inside protected storage/ directory if external path is blocked by open_basedir/permissions
+            $fallback = dirname(__DIR__) . '/storage/private_uploads/' . $subdir;
+            if (!is_dir($fallback)) {
+                @mkdir($fallback, 0750, true);
+            }
+            return $fallback;
         }
         return $dir;
     }

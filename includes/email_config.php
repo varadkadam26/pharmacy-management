@@ -38,6 +38,7 @@ if (!function_exists('get_email_config')) {
         $candidates = [
             dirname(__DIR__, 2) . '/pharmacyx_config/production.php',
             dirname(__DIR__) . '/db_Config/production.php',
+            dirname(__DIR__) . '/production.php',
         ];
         foreach ($candidates as $file) {
             if (is_file($file) && is_readable($file)) {
